@@ -23,6 +23,8 @@ import {
   UserAchievementModel,
 } from "./schemas.js";
 
+import bcrypt from "bcryptjs";
+
 const DEFAULT_ACHIEVEMENTS: IAchievement[] = [
   {
     id: "first_repo",
@@ -87,11 +89,71 @@ export class MongoDatabase implements IDatabase {
     if (mongoose.connection.readyState === 1) return;
     await mongoose.connect(this.uri);
     await this.seedAchievements();
+    await this.seedDemoUser();
   }
 
   async disconnect(): Promise<void> {
     if (mongoose.connection.readyState !== 0) {
       await mongoose.disconnect();
+    }
+  }
+
+  private async seedDemoUser(): Promise<void> {
+    try {
+      const email = "demo@gmail.com";
+      const existing = await UserModel.findOne({ email });
+      if (!existing) {
+        const passwordHash = await bcrypt.hash("Demo@123", 10);
+        const user = await UserModel.create({
+          email,
+          passwordHash,
+          role: "user",
+        });
+
+        const userId = user._id.toString();
+
+        await ProfileModel.create({
+          userId,
+          username: "demo",
+          displayName: "Demo Builder",
+          avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
+          githubUsername: "octocat",
+          bio: "Official ShowOff Metropolis demo builder.",
+          location: "San Francisco, CA",
+          onboardingCompleted: true,
+          onboardingStep: 4,
+        });
+
+        await ScoreModel.create({
+          userId,
+          totalScore: 4850,
+          githubScore: 4850,
+          linkedinScore: 0,
+          leetcodeScore: 0,
+          level: 4,
+          rankTitle: "Skyline Master",
+        });
+
+        await BuildingModel.create({
+          userId,
+          buildingType: "skyscraper",
+          district: "frontend",
+          architecture: {
+            height: 180,
+            footprint: 55,
+            spires: 2,
+            antennae: 1,
+            glassRatio: 0.8,
+            beacon: true,
+            bannerHue: 210,
+            landmarks: 3,
+          },
+        });
+
+        console.log("Demo user (demo@gmail.com / Demo@123) seeded successfully.");
+      }
+    } catch (e) {
+      console.warn("Failed to seed demo user:", e);
     }
   }
 
