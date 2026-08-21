@@ -66,10 +66,3 @@ ShowOff/
     │   ├── lib/             # Scoring algorithms & deterministic procedural city placement
     │   └── pages/           # Dashboard, MyCity, PublicCity, Rankings, Network, Achievements, Auth
 ```
-
----
-
-## 🔐 Cryptographic Certificate Verification
-Each exported Developer Profile PDF Certificate contains a cryptographic digital signature signed with the server's private RSA key. Users and third parties can verify certificates via:
-- Web Verifier Page: `/verify`
-- API Endpoint: `POST /api/export/verify`
